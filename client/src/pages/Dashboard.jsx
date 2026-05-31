@@ -111,6 +111,107 @@ const Dashboard = () => {
     }));
   }, [roleContext?.taskCategories, tasks]);
 
+  const dynamicWidgets = useMemo(() => {
+    const skills = roleContext?.skillGraph || {};
+    const evaluatedTasks = roleTasks.filter(t => t.status === 'Evaluated');
+    const avgScore = evaluatedTasks.length > 0
+      ? evaluatedTasks.reduce((sum, t) => sum + (t.lastEvaluationScore || 0), 0) / evaluatedTasks.length
+      : null;
+
+    const incompleteCount = roleTasks.filter(t => t.status !== 'Evaluated').length;
+    const getSkill = (key) => Number(skills[key] || 0);
+
+    return {
+      // Frontend Developer
+      activeReactIncidents: [
+        'React Incidents',
+        String(incompleteCount),
+        incompleteCount === 0 ? 'All client-side incidents resolved' : `${incompleteCount} client-side issues under review`
+      ],
+      uiQualityScore: [
+        'UI Quality',
+        avgScore !== null ? `${Math.round(avgScore * 10)}%` : `${Math.round(50 + getSkill('react') * 0.5)}%`,
+        'Visual QA and validation health'
+      ],
+      accessibilityDebt: [
+        'A11y Debt',
+        String(Math.max(0, 8 - Math.round(getSkill('accessibility') / 12))),
+        'Open accessibility issues requiring polish'
+      ],
+      componentVelocity: [
+        'Component Velocity',
+        `+${Math.round(5 + getSkill('react') * 0.25)}%`,
+        'Delivery pace this sprint'
+      ],
+
+      // Backend Developer
+      apiHealth: [
+        'API Health',
+        `${(95.0 + Math.min(5.0, getSkill('reliability') * 0.1)).toFixed(1)}%`,
+        'Service reliability snapshot'
+      ],
+      authRisk: [
+        'Auth Risk',
+        getSkill('authentication') >= 65 ? 'Low' : (getSkill('authentication') >= 30 ? 'Medium' : 'High'),
+        getSkill('authentication') >= 65 ? 'Security layers fully hardened' : 'Login and permission verification gaps'
+      ],
+      queryLatency: [
+        'Query Latency',
+        `${Math.max(45, 300 - Math.round(getSkill('databaseModeling') * 2.8))}ms`,
+        'P95 database response time'
+      ],
+      incidentQueue: [
+        'Incident Queue',
+        String(incompleteCount),
+        incompleteCount === 0 ? 'Queue clear' : `${incompleteCount} backend issues awaiting triage`
+      ],
+
+      // Data Analyst
+      insightPipeline: [
+        'Insight Pipeline',
+        String(incompleteCount),
+        incompleteCount === 0 ? 'All pipeline insights delivered' : `${incompleteCount} analysis requests in progress`
+      ],
+      dataQuality: [
+        'Data Quality',
+        `${Math.round(60 + getSkill('dataCleaning') * 0.4)}%`,
+        'Confidence across active datasets'
+      ],
+      metricConfidence: [
+        'Metric Confidence',
+        getSkill('statisticalReasoning') >= 65 ? 'High' : (getSkill('statisticalReasoning') >= 30 ? 'Medium' : 'Low'),
+        'Current dashboard trust level'
+      ],
+      stakeholderRequests: [
+        'Stakeholder Requests',
+        String(roleTasks.length),
+        'Total decision readouts mapped'
+      ],
+
+      // UI/UX Designer
+      usabilityBacklog: [
+        'Usability Backlog',
+        String(incompleteCount),
+        incompleteCount === 0 ? 'Backlog fully triaged' : `${incompleteCount} UX issues needing review`
+      ],
+      a11yCoverage: [
+        'A11y Coverage',
+        `${Math.round(50 + getSkill('accessibility') * 0.5)}%`,
+        'Screen reader and keyboard readiness'
+      ],
+      designSystemFit: [
+        'System Fit',
+        getSkill('visualHierarchy') >= 65 ? 'Strong' : (getSkill('visualHierarchy') >= 30 ? 'Moderate' : 'Weak'),
+        'Alignment with product patterns'
+      ],
+      workflowFriction: [
+        'Workflow Friction',
+        String(Math.max(0, 9 - Math.round(getSkill('interactionDesign') / 11))),
+        'Repeated user pain points identified'
+      ]
+    };
+  }, [roleContext, roleTasks]);
+
   const handleRequestTask = async () => {
     try {
       const task = await requestTask();
@@ -290,7 +391,7 @@ const Dashboard = () => {
               </div>
               <div className={styles.widgetList}>
                 {dashboardWidgets.map((widget) => {
-                  const [label, value, detail] = widgetCopy[widget] || [widget, '-', 'Role-specific signal'];
+                  const [label, value, detail] = dynamicWidgets[widget] || [widget, '-', 'Role-specific signal'];
                   return (
                     <div key={widget} className={styles.widgetItem}>
                       <span>{label}</span>
