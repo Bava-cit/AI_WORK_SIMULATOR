@@ -49,6 +49,9 @@ const Chatbot = ({ taskId, roleId, teammate }) => {
         history: messages,
         message: userMessage,
         roleId
+      }, {
+        headers: { 'Content-Type': 'application/json' },
+        withCredentials: true
       });
       setMessages([...newMessages, { role: 'model', content: data.reply }]);
     } catch (error) {
