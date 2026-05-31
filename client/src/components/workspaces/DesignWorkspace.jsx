@@ -425,7 +425,8 @@ export const DesignWorkspace = ({ value, onChange, task }) => {
     try {
       const contextMessage = `[Design Task Context: ${task?.title || ''} - ${task?.description || ''}]. The user left a design comment: "${userMessage}". Please reply directly to this comment as an AI teammate. Ask for plain text - no formatting.`;
 
-      const { data } = await axios.post('/api/ai/teammate/chat', {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const { data } = await axios.post(`${API_URL}/api/ai/teammate/chat`, {
         history: [],
         message: contextMessage,
         roleId: task?.role

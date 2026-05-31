@@ -45,7 +45,8 @@ const Chatbot = ({ taskId, roleId, teammate }) => {
     setLoading(true);
 
     try {
-      const { data } = await axios.post('/api/ai/teammate/chat', {
+      const API_URL = import.meta.env.VITE_API_URL || '';
+      const { data } = await axios.post(`${API_URL}/api/ai/teammate/chat`, {
         history: messages,
         message: userMessage,
         roleId
