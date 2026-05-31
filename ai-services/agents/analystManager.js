@@ -10,7 +10,7 @@ Current role skills:
 ${JSON.stringify(user.roleSkills?.[role.id] || role.skills)}
 
 Return raw JSON only with:
-title, description, category, requirements(array), difficulty(Easy|Medium|Hard), deadline, businessContext, acceptanceCriteria(array), skillTargets(array), datasetName(string), datasetSchema(array of objects with name, type, nullable, unique, example, desc), chartData(object mapping chart keys to {label: string, data: array of {x: string, y: number}}).`;
+title, description, category, requirements(array of strings), difficulty(Easy|Medium|Hard), deadline, businessContext, acceptanceCriteria(array of strings), skillTargets(array of plain strings such as "dataCleaning","businessInsight","visualization","statisticalReasoning","communication" – NO objects), datasetName(string), datasetSchema(array of objects with name, type, nullable, unique, example, desc), chartData(object mapping chart keys to {label: string, data: array of {x: string, y: number}}).`;
   },
   fallbackTask(role) {
     return {

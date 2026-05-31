@@ -25,18 +25,31 @@ export const assignRoleTask = async ({ user, requestedRoleId }) => {
   const role = resolveRole(requestedRoleId || getUserRole(user).id);
   const manager = getManagerForRole(role.id);
   const roleContext = await buildRoleContext(user, role.id);
-  const generatedTask = await aiService.generateTaskForRole({ user, role, manager });
+  let generatedTask = await aiService.generateTaskForRole({ user, role, manager });
+
+  if (!generatedTask || !generatedTask.title || !generatedTask.description) {
+    generatedTask = manager.fallbackTask(role);
+  }
+
+  // Sanitize skillTargets: the AI sometimes returns objects like {dataCleaning: 1}
+  // instead of strings. Flatten them to their key names so Mongoose accepts them.
+  const sanitizeSkillTargets = (targets = []) =>
+    targets.map((t) => {
+      if (typeof t === 'string') return t;
+      if (typeof t === 'object' && t !== null) return Object.keys(t)[0] || '';
+      return String(t);
+    }).filter(Boolean);
 
   const task = await Task.create({
     title: generatedTask.title,
     description: generatedTask.description,
-    category: generatedTask.category,
+    category: generatedTask.category || 'General',
     requirements: generatedTask.requirements || [],
     acceptanceCriteria: generatedTask.acceptanceCriteria || [],
     difficulty: generatedTask.difficulty || 'Medium',
     deadline: generatedTask.deadline || 'Before EOD',
     businessContext: generatedTask.businessContext,
-    skillTargets: generatedTask.skillTargets || [],
+    skillTargets: sanitizeSkillTargets(generatedTask.skillTargets),
     datasetName: generatedTask.datasetName,
     datasetSchema: generatedTask.datasetSchema,
     chartData: generatedTask.chartData,
