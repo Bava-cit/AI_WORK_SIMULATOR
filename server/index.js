@@ -19,6 +19,7 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
   cors: {
     origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
@@ -28,26 +29,19 @@ const io = new Server(server, {
 
 app.set('io', io);
 
-// Manual CORS headers to guarantee correct values
-app.use((req, res, next) => {
-  const origin = process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app';
-  res.setHeader('Access-Control-Allow-Origin', origin);
-  res.setHeader('Access-Control-Allow-Credentials', 'true');
-  // Preflight handling for non‑simple requests
-  if (req.method === 'OPTIONS') {
-    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
-    return res.sendStatus(204);
-  }
-  next();
-});
-
 // CORS options for the official cors middleware (fallback if manual headers miss)
 const corsOptions = {
   origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
   credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 };
+app.use(cors(corsOptions));
+
+
+
 app.use(express.json());
+
 
 // Connect to Database
 connectDB();
