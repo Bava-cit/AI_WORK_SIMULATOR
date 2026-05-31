@@ -82,7 +82,16 @@ const parseJsonOrFallback = (text, fallback) => {
 };
 
 export const generateTaskForRole = async ({ user, role, manager }) => {
-  const prompt = manager.buildTaskPrompt({ user, role });
+  let prompt = manager.buildTaskPrompt({ user, role });
+
+  // Inject vagueness rules for medium and hard difficulty tasks
+  prompt += `
+
+VAGUENESS & USER ENGAGEMENT REQUIREMENT:
+Depending on the difficulty level of the task being generated:
+- Easy: Make the task clear, detailed, and highly specific (Vagueness Level: 0/10).
+- Medium: Make the task description and requirements slightly vague (Vagueness Level: 2/10). Omit 1 or 2 minor technical specifications, constraints, or fields (e.g. do not specify the exact API status codes, database schema names, validation parameters, or color codes) so the user is encouraged to ask their AI teammate for clarification.
+- Hard: Make the task description and requirements moderately vague (Vagueness Level: 4/10). Present the assignment as a high-level business goal or problem rather than listing specific technical instructions. Leave input/output formats, edge cases, and design constraints completely unspecified, forcing the user to discuss and gather the specifications with their AI teammate to figure out what to implement.`;
 
   try {
     const result = await withRetry(() => model.generateContent(prompt));
@@ -134,8 +143,13 @@ export const chatWithRoleTeammate = async ({ history = [], currentMessage, role,
       .filter((msg, index) => index > 0 || msg.role === 'user');
 
     const chat = model.startChat({ history: validHistory });
+    const baseSystemPrompt = manager.teammateSystemPrompt(role);
+    const vaguenessGuidance = `
+You are the user's AI teammate. Note that for Medium and Hard difficulty tasks, the manager intentionally generates vague instructions. If the user asks for details, specifications, constraints, or designs that were omitted from the task description, provide clear, specific, and actionable parameters (e.g. specify the exact API fields, button colors, SQL schema details, or UX layouts) to guide their implementation. Encourage them and keep the solution practical.`;
+    
+    const finalSystemPrompt = `${baseSystemPrompt}\n${vaguenessGuidance}`;
     const result = await withRetry(() =>
-      chat.sendMessage(`System Prompt: ${manager.teammateSystemPrompt(role)}\nUser: ${currentMessage}`)
+      chat.sendMessage(`System Prompt: ${finalSystemPrompt}\nUser: ${currentMessage}`)
     );
     return result.response.text();
   } catch (error) {
