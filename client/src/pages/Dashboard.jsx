@@ -403,33 +403,6 @@ const Dashboard = () => {
               </div>
             </div>
 
-            <div className={styles.panel}>
-              <div className={styles.panelHeader}>
-                <div>
-                  <span className={styles.eyebrow}>Skill Graph</span>
-                  <h2>{activeRole?.label} growth</h2>
-                </div>
-                <FiTarget />
-              </div>
-              <div className={styles.skillsList}>
-                {skillEntries.map(([skill, value]) => (
-                  <div key={skill} className={styles.skillItem}>
-                    <div className={styles.skillHeader}>
-                      <span>{formatSkill(skill)}</span>
-                      <span>{value}/100</span>
-                    </div>
-                    <div className={styles.progressBar}>
-                      <motion.div
-                        className={styles.progressFill}
-                        initial={{ width: 0 }}
-                        animate={{ width: `${value}%` }}
-                        transition={{ duration: 0.6 }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
 
           </aside>
         </motion.div>
