@@ -33,7 +33,7 @@ app.set('io', io);
 const corsOptions = {
   origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
 app.use(cors(corsOptions));
