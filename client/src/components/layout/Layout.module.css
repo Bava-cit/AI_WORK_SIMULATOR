@@ -378,3 +378,112 @@
     overflow: visible;
   }
 }
+
+/* Skills Dropdown in Topbar */
+.skillsDropdownContainer {
+  position: relative;
+}
+
+.skillsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.42rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-main);
+  background: var(--bg-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.skillsBtn:hover {
+  background: var(--role-soft, var(--primary-light));
+  color: var(--role-accent, var(--primary));
+  border-color: var(--role-accent, var(--primary));
+}
+
+.skillsBtn svg {
+  font-size: 0.95rem;
+}
+
+.skillsDropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  width: 280px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  padding: 1.25rem;
+  z-index: 1000;
+}
+
+.dropdownHeader {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.dropdownHeader h3 {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-main);
+  margin: 0;
+}
+
+.dropdownBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-height: 400px;
+  overflow-y: auto;
+  padding-right: 0.5rem;
+}
+
+/* Custom scrollbar for skills list dropdown */
+.dropdownBody::-webkit-scrollbar {
+  width: 4px;
+}
+.dropdownBody::-webkit-scrollbar-track {
+  background: transparent;
+}
+.dropdownBody::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+.dropdownBody::-webkit-scrollbar-thumb:hover {
+  background: var(--role-accent, var(--primary));
+}
+
+.skillItem {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.skillHeader {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.progressBar {
+  height: 0.4rem;
+  background: var(--bg-main);
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--role-accent, var(--primary));
+  border-radius: inherit;
+  transition: width 0.4s ease;
+}
