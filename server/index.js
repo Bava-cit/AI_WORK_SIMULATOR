@@ -28,11 +28,16 @@ const io = new Server(server, {
 
 app.set('io', io);
 
-// Middleware
-app.options('*', cors({
-  origin: true,
-  credentials: true
-}));
+// CORS configuration – explicit origin and credentials
+const corsOptions = {
+  origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
+  credentials: true,
+};
+
+// Apply CORS to all routes
+app.use(cors(corsOptions));
+// Handle pre‑flight OPTIONS requests
+app.options('*', cors(corsOptions));
 app.use(express.json());
 
 // Connect to Database
