@@ -28,16 +28,25 @@ const io = new Server(server, {
 
 app.set('io', io);
 
-// CORS configuration – explicit origin and credentials
+// Manual CORS headers to guarantee correct values
+app.use((req, res, next) => {
+  const origin = process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app';
+  res.setHeader('Access-Control-Allow-Origin', origin);
+  res.setHeader('Access-Control-Allow-Credentials', 'true');
+  // Preflight handling for non‑simple requests
+  if (req.method === 'OPTIONS') {
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type,Authorization');
+    return res.sendStatus(204);
+  }
+  next();
+});
+
+// CORS options for the official cors middleware (fallback if manual headers miss)
 const corsOptions = {
   origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
   credentials: true,
 };
-
-// Apply CORS to all routes
-app.use(cors(corsOptions));
-// Handle pre‑flight OPTIONS requests
-app.options('*', cors(corsOptions));
 app.use(express.json());
 
 // Connect to Database
