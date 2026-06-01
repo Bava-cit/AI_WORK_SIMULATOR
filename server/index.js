@@ -41,7 +41,7 @@ const corsOptions = {
 };
 
 //preflight requests before anything else
-app.options('*', cors(corsOptions));
+app.options('/{*any}', cors(corsOptions));
 app.use(cors(corsOptions));
 
 app.use(express.json());
