@@ -1,4 +1,3 @@
-
 import express from 'express';
 import dotenv from 'dotenv';
 import cors from 'cors';
@@ -20,33 +19,35 @@ dotenv.config({ path: path.join(__dirname, '.env') });
 const app = express();
 const server = http.createServer(app);
 
+
+const ALLOWED_ORIGIN = process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app';
+const ALLOWED_METHODS = ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'];
+
 const io = new Server(server, {
   cors: {
-    origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
-    credentials: true
+    origin: ALLOWED_ORIGIN,
+    credentials: true,
+    methods: ALLOWED_METHODS,
   }
 });
 
 app.set('io', io);
 
-// CORS options for the official cors middleware (fallback if manual headers miss)
 const corsOptions = {
-  origin: process.env.CLIENT_URL || 'https://ai-work-simulator.vercel.app',
+  origin: ALLOWED_ORIGIN,
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'PATCH'],
+  methods: ALLOWED_METHODS,
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
+
+//preflight requests before anything else
+app.options('*', cors(corsOptions));
 app.use(cors(corsOptions));
-
-
 
 app.use(express.json());
 
-
-// Connect to Database
 connectDB();
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/ai', aiRoutes);
@@ -54,7 +55,6 @@ app.use('/api/roles', roleRoutes);
 
 registerWorkplaceSocket(io);
 
-// Base route
 app.get('/', (req, res) => {
   res.send('AI Workplace Simulator API is running...');
 });
