@@ -273,7 +273,7 @@ Developed by the AI Work Simulator Team as part of a hackathon initiative.
 
 # GitHub Repository
 
-https://github.com/Divya-Jain07/AI_Work_Simulator
+https://github.com/Bava-cit/AI_WORK_SIMULATOR
 
 ---
 
