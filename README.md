@@ -132,11 +132,11 @@ Ensure the following are installed on your system:
 # Clone the Repository
 
 ```bash
-git clone https://github.com/Divya-Jain07/AI_Work_Simulator.git
+git clone https://github.com/Bava-cit/AI_WORK_SIMULATOR.git
 ```
 
 ```bash
-cd AI_Work_Simulator
+cd AI_WORK_SIMULATOR
 ```
 
 ---
